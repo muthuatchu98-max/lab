@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Interactive Civil and Hydraulics Engineering virtual laboratory for pipe friction and head loss.">
+<title>Pipe Friction & Head Loss | Virtual Lab</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--cyan:#19a7ce;--ink:#243b53;--muted:#627d98;--line:#d9e2ec;--bg:#f3f7fb;--white:#fff;--green:#16845b;--amber:#a76500;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(115deg,#102a43,#1769aa);color:white;padding:22px max(20px,calc((100% - 1200px)/2));}
+.header-row{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}.heading{font-size:clamp(22px,4vw,32px);font-weight:750;margin:5px 0}.subhead{opacity:.88;margin:0}
+.container{max-width:1200px;margin:22px auto;padding:0 18px}
+.progress-wrap{background:#e5edf5;border-radius:20px;height:9px;overflow:hidden;margin:12px 0 20px}.progress{height:100%;width:20%;background:var(--cyan);transition:width .25s}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:20px}
+.step-tab{border:1px solid var(--line);background:white;border-radius:10px;padding:10px 8px;text-align:center;color:var(--muted);font-weight:650;cursor:pointer}
+.step-tab span{display:block;font-size:11px;font-weight:500}.step-tab.active{background:#e7f5fb;border-color:var(--cyan);color:var(--navy)}.step-tab:disabled{opacity:.55;cursor:not-allowed}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 4px 18px #102a4309;margin-bottom:18px}
+h2{margin:0 0 12px;color:var(--navy);font-size:22px}h3{color:var(--navy);margin:18px 0 8px;font-size:17px}
+p{margin:7px 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{background:#f7fafc;border:1px solid var(--line);border-radius:12px;padding:14px}
+.form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:block;font-weight:650;font-size:13px;margin-bottom:5px}
+input,select{width:100%;padding:10px 11px;border:1px solid #bcccdc;border-radius:8px;font:inherit;background:white;color:var(--ink)}
+input:focus,select:focus,button:focus{outline:3px solid #19a7ce35;outline-offset:1px}
+button{border:0;border-radius:8px;padding:10px 15px;font:inherit;font-weight:650;cursor:pointer;background:var(--blue);color:white}
+button.secondary{background:#e7eef5;color:var(--navy)}button.success{background:var(--green)}button.danger{background:#fff0ef;color:var(--red);border:1px solid #f3c5c1}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:18px}.actions .right{display:flex;gap:8px}
+.notice{padding:11px 13px;border-radius:9px;background:#eef8fc;border-left:4px solid var(--cyan);margin:12px 0}.warning{background:#fff7e8;border-left-color:#e3a008}.error{background:#fff0ef;border-left-color:var(--red)}.success-note{background:#eaf8f1;border-left-color:var(--green)}
+.apparatus{width:100%;background:#f7fafc;border:1px solid var(--line);border-radius:12px;padding:8px}
+.apparatus svg{width:100%;height:auto;display:block}.part{cursor:pointer}.part:hover{filter:brightness(1.12)}.part:focus{outline:3px solid var(--cyan)}
+.readings{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.reading{padding:13px;background:#f2f8fb;border-radius:10px;border:1px solid #d7eaf2}.reading b{display:block;font-size:20px;color:var(--navy);font-variant-numeric:tabular-nums}.reading small{color:var(--muted)}
+.flowline{stroke-dasharray:12 9;animation:flow 1s linear infinite}@keyframes flow{to{stroke-dashoffset:-42}}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}th{background:#eef4f8;color:var(--navy)}
+canvas{width:100%;height:310px;border:1px solid var(--line);border-radius:10px;background:white}
+.quiz-option{display:block;text-align:left;width:100%;margin:7px 0;background:#f4f7fa;color:var(--ink);border:1px solid var(--line)}.quiz-option.selected{border-color:var(--blue);background:#e8f4fb}.quiz-option.correct{border-color:var(--green);background:#eaf8f1}.quiz-option.wrong{border-color:var(--red);background:#fff0ef}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+.hidden{display:none!important}.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#e8f4fb;color:var(--blue);font-size:12px;font-weight:700}
+@media(max-width:760px){.steps{grid-template-columns:repeat(2,1fr)}.grid,.form-row{grid-template-columns:1fr}.readings{grid-template-columns:repeat(2,1fr)}.panel{padding:16px}.step-tab:last-child{grid-column:span 2}}
+@media print{header,.steps,.progress-wrap,.actions,button,footer{display:none!important}body{background:white}.panel{box-shadow:none;break-inside:avoid}.container{max-width:none;margin:0;padding:0}}
+</style>
+</head>
+<body>
+<header>
+ <div class="header-row">
+  <div><div class="brand">Civil & Hydraulics Engineering • Virtual Laboratory</div><div class="heading">Pipe Friction & Head Loss</div><p class="subhead">Guided undergraduate experiment | Interactive simulation and analysis</p></div>
+  <div><span class="pill">SI Units</span> <span class="pill">g = 9.81 m/s²</span></div>
+ </div>
+</header>
+<main class="container">
+ <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+ <nav class="steps" aria-label="Experiment stages" id="stepNav">
+  <button class="step-tab active" data-step="0">01 <span>Aim & Apparatus</span></button>
+  <button class="step-tab" data-step="1" disabled>02 <span>Setup</span></button>
+  <button class="step-tab" data-step="2" disabled>03 <span>Experiment</span></button>
+  <button class="step-tab" data-step="3" disabled>04 <span>Analysis</span></button>
+  <button class="step-tab" data-step="4" disabled>05 <span>Result & Viva</span></button>
+ </nav>
+
+ <section class="stage" id="stage0">
+  <div class="panel">
+   <h2>Step 1 — Aim, theory and apparatus</h2>
+   <p><b>Aim:</b> To determine the head loss due to friction in a straight pipe and study the relationship between discharge, velocity and frictional head loss.</p>
+   <div class="grid">
+    <div><h3>Learning outcomes</h3><ul><li>Identify the components of a pipe-friction test rig.</li><li>Measure discharge using a collecting tank and stopwatch.</li><li>Calculate velocity, Reynolds number and Darcy friction factor.</li><li>Interpret the relationship between velocity and head loss.</li></ul>
+     <h3>Governing equations</h3>
+     <div class="card"><b>Discharge</b><br>Q = Volume / Time (m³/s)</div>
+     <div class="card"><b>Mean velocity</b><br>V = Q / A, where A = πD²/4</div>
+     <div class="card"><b>Reynolds number</b><br>Re = VD / ν</div>
+     <div class="card"><b>Darcy–Weisbach equation</b><br>h<sub>f</sub> = f (L/D) (V²/2g)</div>
+     <div class="card"><b>Darcy friction factor</b><br>f = 2g h<sub>f</sub>D / (L V²)</div>
+    </div>
+    <div><h3>Interactive apparatus schematic</h3><p class="muted">Select a numbered component to learn its function.</p>
+     <div class="apparatus">
+      <svg viewBox="0 0 680 330" role="img" aria-label="Pipe friction test rig schematic">
+       <defs><marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#19a7ce"/></marker></defs>
+       <rect x="20" y="260" width="150" height="45" rx="5" fill="#d9eaf2" stroke="#1769aa" stroke-width="2"/><path d="M22 280 Q55 270 90 280 T168 280" fill="none" stroke="#19a7ce" stroke-width="3"/>
+       <text x="95" y="322" text-anchor="middle" font-size="12" fill="#243b53">Sump tank</text>
+       <path d="M170 280 L205 280 L205 150 L250 150" stroke="#1769aa" stroke-width="12" fill="none" stroke-linejoin="round"/>
+       <rect x="245" y="130" width="310" height="40" rx="8" fill="#d9eaf2" stroke="#1769aa" stroke-width="3"/>
+       <path class="flowline" d="M255 150 H545" stroke="#19a7ce" stroke-width="5" fill="none" marker-end="url(#arr)"/>
+       <path d="M555 150 L595 150 L595 280 L630 280" stroke="#1769aa" stroke-width="12" fill="none" stroke-linejoin="round"/>
+       <rect x="565" y="255" width="100" height="50" rx="4" fill="#d9eaf2" stroke="#1769aa" stroke-width="2"/>
+       <path d="M568 285 Q590 275 615 285 T662 285" fill="none" stroke="#19a7ce" stroke-width="3"/>
+       <g class="part" tabindex="0" role="button" data-part="pump"><circle cx="205" cy="225" r="25" fill="#f5c16c" stroke="#9a6500" stroke-width="2"/><text x="205" y="230" text-anchor="middle" font-size="12">1</text></g>
+       <g class="part" tabindex="0" role="button" data-part="pipe"><circle cx="395" cy="112" r="15" fill="#1769aa"/><text x="395" y="117" fill="white" text-anchor="middle" font-size="12">2</text></g>
+       <g class="part" tabindex="0" role="button" data-part="taps"><path d="M330 130 V75 M470 130 V75" stroke="#1769aa" stroke-width="3"/><circle cx="330" cy="65" r="13" fill="#f5c16c" stroke="#9a6500"/><circle cx="470" cy="65" r="13" fill="#f5c16c" stroke="#9a6500"/><text x="330" y="69" text-anchor="middle" font-size="11">3</text><text x="470" y="69" text-anchor="middle" font-size="11">3</text></g>
+       <g class="part" tabindex="0" role="button" data-part="valve"><path d="M575 130 L595 150 L575 170 Z M615 130 L595 150 L615 170 Z" fill="#f5c16c" stroke="#9a6500" stroke-width="2"/><circle cx="595" cy="105" r="14" fill="#f5c16c" stroke="#9a6500"/><text x="595" y="109" text-anchor="middle" font-size="11">4</text></g>
+       <g class="part" tabindex="0" role="button" data-part="tank"><circle cx="615" cy="235" r="14" fill="#1769aa"/><text x="615" y="239" text-anchor="middle" fill="white" font-size="11">5</text></g>
+       <text x="390" y="195" text-anchor="middle" font-size="12" fill="#243b53">Test pipe (measuring length L)</text>
+       <text x="330" y="42" text-anchor="middle" font-size="11" fill="#627d98">Pressure tap</text><text x="470" y="42" text-anchor="middle" font-size="11" fill="#627d98">Pressure tap</text>
+       <text x="105" y="245" text-anchor="middle" font-size="11" fill="#627d98">Water supply</text>
+      </svg>
+     </div>
+     <div class="notice" id="partInfo" aria-live="polite"><b>Apparatus guide:</b> Click a numbered component in the schematic.</div>
+    </div>
+   </div>
+   <div class="notice"><b>Assumption:</b> This educational model uses a horizontal, circular, straight test pipe and water near room temperature. The simulated pressure-head difference is used as the measured frictional head loss between the pressure taps.</div>
+   <div class="actions"><span></span><div class="right"><button id="toSetup">Start experiment →</button></div></div>
+  </div>
+ </section>
+
+ <section class="stage hidden" id="stage1">
+  <div class="panel">
+   <h2>Step 2 — Setup and initial calibration</h2>
+   <p>Enter the test-rig dimensions and confirm the water properties. These values are used in all subsequent calculations.</p>
+   <div class="form-row">
+    <div><label for="diameter">Internal pipe diameter, D (mm)</label><input id="diameter" type="number" min="10" max="100" step="1" value="25"></div>
+    <div><label for="length">Distance between pressure taps, L (m)</label><input id="length" type="number" min="0.5" max="10" step="0.1" value="2"></div>
+    <div><label for="temp">Water temperature (°C)</label><select id="temp"><option value="10">10 °C</option><option value="20" selected>20 °C</option><option value="30">30 °C</option><option value="40">40 °C</option></select></div>
+    <div><label for="roughness">Pipe material / absolute roughness ε (mm)</label><select id="roughness"><option value="0.0015">Drawn tubing / 0.0015 mm</option><option value="0.045" selected>Commercial steel / 0.045 mm</option><option value="0.15">Galvanized iron / 0.15 mm</option><option value="0.26">Cast iron / 0.26 mm</option></select></div>
+   </div>
+   <div class="grid-3" style="margin-top:16px">
+    <div class="card"><small>Water density, ρ</small><h3 id="rho">998.2 kg/m³</h3></div>
+    <div class="card"><small>Kinematic viscosity, ν</small><h3 id="nu">1.004 × 10⁻⁶ m²/s</h3></div>
+    <div class="card"><small>Gravity, g</small><h3>9.81 m/s²</h3></div>
+   </div>
+   <div class="notice" id="setupStatus">Default values are provided for the virtual test rig. Check the dimensions and calibrate the head measurement to zero before proceeding.</div>
+   <label style="display:flex;gap:9px;align-items:center;margin-top:15px"><input type="checkbox" id="zeroCheck" style="width:auto"> I have checked the pressure-head scale and confirmed the initial zero reading.</label>
+   <div class="actions"><button class="secondary" id="back0">← Previous</button><div class="right"><button id="validateSetup">Validate setup</button><button id="toExperiment" disabled>Proceed to experiment →</button></div></div>
+  </div>
+ </section>
+
+ <section class="stage hidden" id="stage2">
+  <div class="panel">
+   <h2>Step 3 — Guided experimental trials</h2>
+   <p>Adjust the control valve opening to change the flow rate. Start the flow, allow the readings to stabilize, and record the trial. Complete at least three trials; five are recommended.</p>
+   <div class="grid">
+    <div>
+     <h3>Virtual test rig</h3>
+     <div class="apparatus">
+      <svg viewBox="0 0 600 245" role="img" aria-label="Animated pipe flow simulation">
+       <rect x="15" y="165" width="105" height="60" rx="5" fill="#d9eaf2" stroke="#1769aa" stroke-width="2"/><path id="tankWater" d="M18 195 Q45 187 70 195 T117 195 V222 H18Z" fill="#8dd8ee"/>
+       <path d="M120 190 H170 V105 H535" fill="none" stroke="#1769aa" stroke-width="18" stroke-linejoin="round"/>
+       <path id="animatedFlow" class="flowline" d="M135 190 H170 V105 H530" fill="none" stroke="#55c8e5" stroke-width="7"/>
+       <path d="M535 105 V190 H570" fill="none" stroke="#1769aa" stroke-width="18"/>
+       <path d="M265 105 V45 M405 105 V45" stroke="#1769aa" stroke-width="3"/>
+       <rect x="255" y="17" width="20" height="70" fill="#e9f5fa" stroke="#1769aa"/><rect x="395" y="17" width="20" height="70" fill="#e9f5fa" stroke="#1769aa"/>
+       <rect id="piezo1" x="258" y="55" width="14" height="30" fill="#8dd8ee"/><rect id="piezo2" x="398" y="65" width="14" height="20" fill="#8dd8ee"/>
+       <path d="M535 90 L555 105 L535 120 M575 90 L555 105 L575 120" fill="#f5c16c" stroke="#9a6500" stroke-width="2"/>
+       <text x="335" y="140" text-anchor="middle" fill="#243b53" font-size="12">Test pipe</text>
+       <text x="265" y="12" text-anchor="middle" fill="#627d98" font-size="10">Tap 1</text><text x="405" y="12" text-anchor="middle" fill="#627d98" font-size="10">Tap 2</text>
+       <text x="65" y="155" text-anchor="middle" fill="#243b53" font-size="11">Supply tank</text><text x="555" y="155" text-anchor="middle" fill="#243b53" font-size="11">Valve</text>
+      </svg>
+     </div>
+     <div style="margin-top:12px"><label for="valve">Control valve opening: <b id="valveLabel">40%</b></label><input type="range" id="valve" min="15" max="90" value="40" step="5"></div>
+     <div class="actions" style="justify-content:flex-start"><button id="startFlow">Start flow</button><button class="secondary" id="stopFlow" disabled>Stop</button><button class="secondary" id="resetFlow">Reset trial</button></div>
+     <div class="notice" id="flowStatus">Flow is stopped. Start the flow to obtain simulated steady readings.</div>
+    </div>
+    <div>
+     <h3>Live instrument readings</h3>
+     <div class="readings">
+      <div class="reading"><small>Discharge Q</small><b id="liveQ">—</b><small>L/s</small></div>
+      <div class="reading"><small>Velocity V</small><b id="liveV">—</b><small>m/s</small></div>
+      <div class="reading"><small>Head loss h<sub>f</sub></small><b id="liveH">—</b><small>m of water</small></div>
+      <div class="reading"><small>Reynolds number</small><b id="liveRe">—</b><small>dimensionless</small></div>
+     </div>
+     <h3>Collecting tank / stopwatch method</h3>
+     <div class="form-row">
+      <div><label for="volume">Collected volume (L)</label><input id="volume" type="number" min="1" max="50" value="10" step="1"></div>
+      <div><label for="time">Collection time (s)</label><input id="time" type="number" min="1" max="300" value="20" step="0.1"></div>
+     </div>
+     <p class="muted">The simulation calculates a consistent head-loss reading from the pipe-flow model. The collection volume and time are used to calculate the measured discharge.</p>
+     <button class="success" id="recordTrial" disabled>＋ Record trial</button>
+     <p id="trialCount" class="muted">Recorded trials: 0 / 5</p>
+    </div>
+   </div>
+   <h3>Recorded observations</h3><div class="table-wrap"><table id="trialTable"><thead><tr><th>Trial</th><th>Valve (%)</th><th>Volume (L)</th><th>Time (s)</th><th>Q (L/s)</th><th>Head loss (m)</th></tr></thead><tbody><tr><td colspan="6" class="muted">No trials recorded yet.</td></tr></tbody></table></div>
+   <div class="actions"><button class="secondary" id="back1">← Previous</button><div class="right"><button id="toAnalysis" disabled>View calculations →</button></div></div>
+  </div>
+ </section>
+
+ <section class="stage hidden" id="stage3">
+  <div class="panel">
+   <h2>Step 4 — Calculations and graph plotting</h2>
+   <p>All values below are calculated from the recorded experimental trials. The Darcy friction factor is based on the measured head loss between the pressure taps.</p>
+   <div class="table-wrap"><table id="analysisTable"><thead><tr><th>Trial</th><th>Q (m³/s)</th><th>V (m/s)</th><th>Re</th><th>h<sub>f</sub> (m)</th><th>Darcy f</th><th>Flow regime</th></tr></thead><tbody></tbody></table></div>
+   <h3>Sample calculation — first trial</h3><div class="card" id="sampleCalc">Record trials to display calculations.</div>
+   <h3>Graph: Head loss versus mean velocity squared</h3>
+   <canvas id="chart" width="900" height="360" aria-label="Head loss versus velocity squared graph"></canvas>
+   <p class="muted">The graph uses the recorded trial data. In fully developed turbulent flow, the Darcy–Weisbach relationship indicates head loss is proportional to velocity squared when the friction factor is approximately constant.</p>
+   <div class="actions"><button class="secondary" id="back2">← Previous</button><div class="right"><button id="toResult">Generate result →</button></div></div>
+  </div>
+ </section>
+
+ <section class="stage hidden" id="stage4">
+  <div class="panel" id="report">
+   <h2>Step 5 — Final result and laboratory report</h2>
+   <p class="muted">Pipe Friction and Head Loss — Virtual Laboratory Record</p>
+   <div id="reportContent"></div>
+   <div class="actions"><button class="secondary" id="downloadCsv">Download CSV</button><button class="secondary" id="printReport">Print report</button><button class="danger" id="resetAll">Reset experiment</button></div>
+  </div>
+  <div class="panel">
+   <h2>Viva-voce assessment</h2>
+   <p>Answer all four questions. Feedback is shown immediately after selecting an answer.</p>
+   <div id="quiz"></div><div class="notice" id="quizScore">Score: 0 / 4 answered</div>
+  </div>
+  <div class="actions"><button class="secondary" id="back3">← Previous</button><span class="muted">End of experiment</span></div>
+ </section>
+</main>
+<footer>Educational simulation only • Pipe Friction & Head Loss • Verify actual laboratory readings during physical experiments.</footer>
+<script>
+"use strict";
+const G=9.81, water={10:{rho:999.7,nu:1.307e-6},20:{rho:998.2,nu:1.004e-6},30:{rho:995.7,nu:0.801e-6},40:{rho:992.2,nu:0.658e-6}};
+const parts={
+ pump:["Pump","Supplies water from the sump to the test pipe and maintains circulation through the apparatus."],
+ pipe:["Test pipe","A straight circular pipe of known internal diameter and measuring length. Friction along this length causes energy loss."],
+ taps:["Pressure taps / piezometer connections","Two pressure taps measure the difference in piezometric head between the upstream and downstream sections."],
+ valve:["Control valve","Regulates the discharge through the pipe. Opening the valve generally increases the flow rate."],
+ tank:["Measuring tank","Collects a known volume of water. Dividing volume by collection time gives the actual discharge."]
+};
+let step=0,setupOK=false,running=false,live=null,trials=[],flowTimer=null,quizAnswers={};
+const $=id=>document.getElementById(id);
+function fmt(n,d=4){return Number(n).toFixed(d)}
+function getSetup(){let D=+$("diameter").value/1000,L=+$("length").value,temp=+$("temp").value,eps=+$("roughness").value/1000;return {D,L,temp,eps,...water[temp]}}
+function setStep(n){if(n>0&&!setupOK&&n>1)return;if(n===3&&trials.length<3)return;if(n===4&&trials.length<3)return;step=n;document.querySelectorAll(".stage").forEach((el,i)=>el.classList.toggle("hidden",i!==n));document.querySelectorAll(".step-tab").forEach((b,i)=>{b.classList.toggle("active",i===n);b.disabled=(i>0&&!setupOK)||(i>=3&&trials.length<3)});$("progress").style.width=((n+1)*20)+"%";if(n===3)renderAnalysis();if(n===4){renderReport();renderQuiz()};window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll(".step-tab").forEach(b=>b.addEventListener("click",()=>setStep(+b.dataset.step)));
+document.querySelectorAll(".part").forEach(el=>{const show=()=>{let p=parts[el.dataset.part];$("partInfo").innerHTML="<b>"+p[0]+":</b> "+p[1]};el.addEventListener("click",show);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();show()}})});
+$("toSetup").onclick=()=>setStep(1);$("back0").onclick=()=>setStep(0);
+$("temp").onchange=()=>{let w=water[$("temp").value];$("rho").textContent=w.rho+" kg/m³";$("nu").textContent=(w.nu/1e-6).toFixed(3)+" × 10⁻⁶ m²/s";setupOK=false;$("toExperiment").disabled=true};
+$("validateSetup").onclick=()=>{let s=getSetup();if(!(s.D>=.01&&s.D<=.1&&s.L>=.5&&s.L<=10)){ $("setupStatus").className="notice error";$("setupStatus").textContent="Check dimensions: pipe diameter must be 10–100 mm and tap spacing 0.5–10 m.";return}if(!$("zeroCheck").checked){$("setupStatus").className="notice warning";$("setupStatus").textContent="Please confirm the initial zero calibration before proceeding.";return}setupOK=true;$("setupStatus").className="notice success-note";$("setupStatus").textContent="Setup validated. Fluid properties and pipe dimensions are ready."; $("toExperiment").disabled=false;document.querySelectorAll(".step-tab").forEach((b,i)=>{if(i>0)b.disabled=false})};
+$("toExperiment").onclick=()=>setStep(2);$("back1").onclick=()=>setStep(1);$("back2").onclick=()=>setStep(2);$("back3").onclick=()=>setStep(3);
+$("valve").oninput=()=>{$("valveLabel").textContent=$("valve").value+"%";if(running)updateLive()};
+function frictionFactor(Re,relRough){if(Re<=0)return 0;if(Re<2300)return 64/Re;let f=.03;for(let i=0;i<30;i++){let rhs=-2*Math.log10(relRough/3.7+2.51/(Re*Math.sqrt(f)));let next=1/(rhs*rhs);if(Math.abs(next-f)<1e-9)break;f=next}return f}
+function model(){let s=getSetup(),opening=+$("valve").value/100;let Vmax=2.2, V=Vmax*Math.sqrt(opening),A=Math.PI*s.D*s.D/4,Q=A*V,Re=V*s.D/s.nu,f=frictionFactor(Re,s.eps/s.D),hf=f*(s.L/s.D)*(V*V/(2*G));return {V,Q,Re,f,hf,s}}
+function updateLive(){live=model();$("liveQ").textContent=fmt(live.Q*1000,3);$("liveV").textContent=fmt(live.V,3);$("liveH").textContent=fmt(live.hf,4);$("liveRe").textContent=Math.round(live.Re).toLocaleString();$("piezo1").setAttribute("height",Math.min(62,22+live.hf*180));$("piezo2").setAttribute("height",Math.min(55,16+live.hf*130));$("piezo1").setAttribute("y",85-Math.min(62,22+live.hf*180));$("piezo2").setAttribute("y",85-Math.min(55,16+live.hf*130))}
+$("startFlow").onclick=()=>{if(trials.length>=5){$("flowStatus").textContent="Maximum of five trials recorded. Reset the experiment to begin again.";return}running=true;updateLive();$("startFlow").disabled=true;$("stopFlow").disabled=false;$("recordTrial").disabled=false;$("flowStatus").className="notice success-note";$("flowStatus").textContent="Flow running. Allow the simulated readings to stabilize, then record the trial.";};
+$("stopFlow").onclick=()=>{running=false;$("startFlow").disabled=false;$("stopFlow").disabled=true;$("recordTrial").disabled=true;$("flowStatus").className="notice";$("flowStatus").textContent="Flow stopped."};
+$("resetFlow").onclick=()=>{running=false;live=null;$("startFlow").disabled=false;$("stopFlow").disabled=true;$("recordTrial").disabled=true;["liveQ","liveV","liveH","liveRe"].forEach(id=>$(id).textContent="—");$("flowStatus").textContent="Trial reset. Adjust the valve and start flow again."};
+$("recordTrial").onclick=()=>{if(!running||!live)return;let volume=+$("volume").value,time=+$("time").value;if(!(volume>0&&volume<=50&&time>0&&time<=300)){alert("Enter a collection volume from 1 to 50 L and time from 1 to 300 s.");return}let measuredQ=(volume/1000)/time;let ratio=measuredQ/live.Q;let measuredV=measuredQ/(Math.PI*live.s.D**2/4);let measuredRe=measuredV*live.s.D/live.s.nu;let measuredH=live.hf*ratio*ratio;let measuredF=frictionFactor(measuredRe,live.s.eps/live.s.D);let hfObserved=measuredH;let fObserved=2*G*hfObserved*live.s.D/(live.s.L*measuredV**2);trials.push({id:trials.length+1,valve:+$("valve").value,volume,time,Q:measuredQ,V:measuredV,Re:measuredRe,hf:hfObserved,f:fObserved,fTheory:measuredF});renderTrials();$("recordTrial").disabled=true;$("flowStatus").textContent="Trial recorded. Change valve opening or collection settings for the next trial.";if(trials.length>=3){$("toAnalysis").disabled=false;document.querySelectorAll(".step-tab").forEach((b,i)=>{if(i>=3)b.disabled=false})}if(trials.length>=5){$("startFlow").disabled=true;$("flowStatus").textContent="Five trials recorded. Proceed to analysis."}};
+function renderTrials(){$("trialCount").textContent="Recorded trials: "+trials.length+" / 5";$("trialTable").querySelector("tbody").innerHTML=trials.length?trials.map(t=>`<tr><td>${t.id}</td><td>${t.valve}</td><td>${fmt(t.volume,1)}</td><td>${fmt(t.time,1)}</td><td>${fmt(t.Q*1000,3)}</td><td>${fmt(t.hf,5)}</td></tr>`).join(""):'<tr><td colspan="6" class="muted">No trials recorded yet.</td></tr>'}
+$("toAnalysis").onclick=()=>setStep(3);
+function regime(Re){return Re<2300?"Laminar":Re<4000?"Transitional":"Turbulent"}
+function renderAnalysis(){let body=trials.map(t=>`<tr><td>${t.id}</td><td>${t.Q.toExponential(3)}</td><td>${fmt(t.V,4)}</td><td>${Math.round(t.Re).toLocaleString()}</td><td>${fmt(t.hf,5)}</td><td>${fmt(t.f,5)}</td><td>${regime(t.Re)}</td></tr>`).join("");$("analysisTable").querySelector("tbody").innerHTML=body;let t=trials[0],A=Math.PI*getSetup().D**2/4;if(t)$("sampleCalc").innerHTML=`<b>Trial 1</b><br>Q = (Volume / Time) = (${t.volume}/1000) / ${t.time} = <b>${t.Q.toExponential(4)} m³/s</b><br>A = πD²/4 = ${A.toExponential(4)} m²<br>V = Q/A = <b>${fmt(t.V,4)} m/s</b><br>Re = VD/ν = <b>${Math.round(t.Re)}</b> (${regime(t.Re)} flow)<br>h<sub>f</sub> = <b>${fmt(t.hf,5)} m</b><br>f = 2gh<sub>f</sub>D/(LV²) = <b>${fmt(t.f,5)}</b>`;drawChart()}
+function drawChart(){let c=$("chart"),ctx=c.getContext("2d"),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);let pad={l:80,r:30,t:25,b:65},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;let xs=trials.map(t=>t.V*t.V),ys=trials.map(t=>t.hf),xmax=Math.max(...xs,0.01)*1.15,ymax=Math.max(...ys,0.001)*1.15;ctx.strokeStyle="#d9e2ec";ctx.fillStyle="#627d98";ctx.font="13px Arial";ctx.lineWidth=1;for(let i=0;i<=5;i++){let x=pad.l+pw*i/5,y=pad.t+ph*i/5;ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,pad.t+ph);ctx.stroke();ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+pw,y);ctx.stroke();ctx.fillText((xmax*i/5).toFixed(2),x-12,h-pad.b+20);ctx.fillText((ymax*(5-i)/5).toFixed(3),20,y+4)}ctx.strokeStyle="#243b53";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,pad.t+ph);ctx.lineTo(pad.l+pw,pad.t+ph);ctx.stroke();ctx.fillStyle="#243b53";ctx.font="bold 14px Arial";ctx.fillText("Velocity squared, V² (m²/s²)",w/2-90,h-12);ctx.save();ctx.translate(20,h/2+35);ctx.rotate(-Math.PI/2);ctx.fillText("Head loss, hf (m)",0,0);ctx.restore();trials.forEach((t,i)=>{let x=pad.l+xs[i]/xmax*pw,y=pad.t+ph-ys[i]/ymax*ph;ctx.fillStyle="#1769aa";ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fill();ctx.fillStyle="#102a43";ctx.font="12px Arial";ctx.fillText("T"+t.id,x+8,y-8)})}
+$("toResult").onclick=()=>setStep(4);
+function renderReport(){let s=getSetup(),avg=trials.reduce((a,t)=>a+t.f,0)/trials.length,avgRe=trials.reduce((a,t)=>a+t.Re,0)/trials.length,avgH=trials.reduce((a,t)=>a+t.hf,0)/trials.length;let regimes=[...new Set(trials.map(t=>regime(t.Re)))].join(", ");$("reportContent").innerHTML=`<div class="grid-3"><div class="card"><small>Pipe diameter</small><h3>${fmt(s.D*1000,1)} mm</h3></div><div class="card"><small>Tap spacing</small><h3>${fmt(s.L,2)} m</h3></div><div class="card"><small>Water temperature</small><h3>${s.temp} °C</h3></div><div class="card"><small>Average head loss</small><h3>${fmt(avgH,5)} m</h3></div><div class="card"><small>Average Darcy friction factor</small><h3>${fmt(avg,5)}</h3></div><div class="card"><small>Average Reynolds number</small><h3>${Math.round(avgRe).toLocaleString()}</h3></div></div><h3>Observation summary</h3><div class="table-wrap"><table><thead><tr><th>Trial</th><th>Q (L/s)</th><th>V (m/s)</th><th>Re</th><th>hf (m)</th><th>f</th></tr></thead><tbody>${trials.map(t=>`<tr><td>${t.id}</td><td>${fmt(t.Q*1000,3)}</td><td>${fmt(t.V,4)}</td><td>${Math.round(t.Re)}</td><td>${fmt(t.hf,5)}</td><td>${fmt(t.f,5)}</td></tr>`).join("")}</tbody></table></div><h3>Result</h3><p>The average experimental Darcy friction factor for the tested pipe is <b>${fmt(avg,5)}</b>. The average measured head loss over ${fmt(s.L,2)} m of pipe is <b>${fmt(avgH,5)} m of water</b>. The observed flow regimes were: <b>${regimes}</b>.</p><h3>Discussion</h3><p>Head loss is associated with energy dissipation caused by pipe-wall friction. Compare the trend in the plotted head-loss versus velocity-squared graph. Differences between idealized model values and physical laboratory readings can arise from entrance effects, fittings, flow development, instrument resolution and minor losses.</p><h3>Precautions</h3><ul><li>Remove trapped air from pressure lines before taking readings.</li><li>Ensure pressure taps and manometer connections are clear.</li><li>Allow flow to become steady before recording.</li><li>Read the collecting volume and stopwatch carefully.</li><li>Use consistent SI units and avoid parallax error.</li></ul><h3>Conclusion</h3><p>The pipe-friction experiment was completed using ${trials.length} recorded trials. The observations demonstrate the relationship between flow velocity and frictional head loss for the selected pipe and water conditions.</p><p class="muted"><b>Model note:</b> This is a deterministic educational simulation. It is not a substitute for calibrated physical laboratory equipment. The calculated friction factor is an experimental Darcy factor derived from the simulated measured head loss.</p>`}
+const questions=[
+ {q:"What does the Darcy–Weisbach equation determine?",o:["Pressure at a pump inlet","Head loss due to friction in a pipe","Discharge through an orifice","Water density"],a:1,e:"The Darcy–Weisbach equation estimates frictional head loss along a pipe using the Darcy friction factor, pipe length, diameter and mean velocity."},
+ {q:"Which instrument arrangement can measure the pressure-head difference between two pipe sections?",o:["Two pressure taps connected to piezometer tubes","A thermometer","A weighing balance","A current meter"],a:0,e:"Pressure taps connected to piezometer tubes show the piezometric head at two locations; their difference represents head loss for a horizontal, constant-diameter test section."},
+ {q:"The Reynolds number is used to identify what?",o:["Pipe length","Fluid colour","Flow regime","Tank capacity"],a:2,e:"Reynolds number compares inertial and viscous effects and is used to classify internal flow as laminar, transitional or turbulent."},
+ {q:"If the collecting volume is fixed and collection time decreases, what happens to discharge?",o:["It decreases","It increases","It remains zero","It becomes negative"],a:1,e:"Discharge Q = Volume / Time. For a fixed collected volume, a shorter collection time means a larger discharge."}
+];
+function renderQuiz(){if($("quiz").dataset.ready)return;$("quiz").dataset.ready="1";$("quiz").innerHTML=questions.map((q,i)=>`<div class="card" style="margin:12px 0"><b>Q${i+1}. ${q.q}</b><div>${q.o.map((o,j)=>`<button class="quiz-option" data-q="${i}" data-a="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join("")}</div><div id="explain${i}" class="muted"></div></div>`).join("");document.querySelectorAll(".quiz-option").forEach(b=>b.onclick=()=>answer(+b.dataset.q,+b.dataset.a))}
+function answer(q,a){if(quizAnswers[q]!==undefined)return;quizAnswers[q]=a;let correct=a===questions[q].a;document.querySelectorAll(`.quiz-option[data-q="${q}"]`).forEach(b=>{b.disabled=true;if(+b.dataset.a===questions[q].a)b.classList.add("correct");else if(+b.dataset.a===a)b.classList.add("wrong")});$("explain"+q).innerHTML=`<b>${correct?"Correct!":"Not quite."}</b> ${questions[q].e}`;let n=Object.keys(quizAnswers).length,score=Object.entries(quizAnswers).filter(([i,v])=>questions[+i].a===v).length;$("quizScore").textContent=`Score: ${score} / 4 correct • ${n} / 4 answered`+(n===4?(score>=3?" — Good understanding.":" — Review the explanations and try the experiment again."):"")}
+$("downloadCsv").onclick=()=>{let rows=[["Trial","Valve opening (%)","Volume (L)","Time (s)","Discharge (m3/s)","Velocity (m/s)","Reynolds number","Head loss (m)","Darcy friction factor"],...trials.map(t=>[t.id,t.valve,t.volume,t.time,t.Q,t.V,t.Re,t.hf,t.f])];let csv=rows.map(r=>r.join(",")).join("\r\n"),blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="pipe-friction-observations.csv";a.click();URL.revokeObjectURL(url)};
+$("printReport").onclick=()=>window.print();
+$("resetAll").onclick=()=>{if(!confirm("Reset all setup values, trials and quiz answers?"))return;trials=[];quizAnswers={};setupOK=false;running=false;live=null;$("zeroCheck").checked=false;$("toExperiment").disabled=true;$("toAnalysis").disabled=true;$("startFlow").disabled=false;$("stopFlow").disabled=true;$("recordTrial").disabled=true;$("quiz").dataset.ready="";$("quiz").innerHTML="";$("quizScore").textContent="Score: 0 / 4 answered";renderTrials();$("toAnalysis").disabled=true;document.querySelectorAll(".step-tab").forEach((b,i)=>{b.disabled=i!==0});setStep(0)};
+renderTrials();
+</script>
+</body>
+</html>
